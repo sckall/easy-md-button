@@ -4,3 +4,5 @@ dist/
 *.docx
 *.pdf
 __pycache__/
+assets/*.iconset/
+assets/*-raw.png
