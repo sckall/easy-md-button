@@ -57,16 +57,34 @@ macOS 桌面小工具：**双击**新建一个空白 Markdown 文件并自动进
 │   ├── main.applescript   # AppleScript 源码：双击新建 md + 拖拽转 Word
 │   ├── md2word.py         # Markdown → Word 转换器（版式标准同生物命题工作台）
 │   └── convert.sh         # 依赖探测、临时文件、错误提示
+├── assets/
+│   ├── logo-1024.png      # App 图标主图（W × M 交叉编织）
+│   └── applet.icns        # macOS 全尺寸图标（由 make-icon.sh 生成）
+├── examples/
+│   ├── 示例.md            # 转换示例源文件
+│   └── 示例.docx          # 示例转换结果（A4 / 宋体 / Table Grid 表格）
 ├── template/
 │   └── New Markdown.app/  # App 外壳模板（applet 可执行文件 + 图标）
 ├── build.sh               # 由 src/ 与 template/ 重建 App
 ├── install.sh             # 安装/更新桌面快捷按钮
+├── make-icon.sh           # 由 logo-1024.png 重新生成 applet.icns
 ├── docs/
 │   └── Word版式标准.md
 └── dist/                  # 构建产物（不入库）
 ```
 
 `template/` 存的是 App 的「外壳」：`osacompile` 只能产出 droplet，无法生成带专属图标的 applet，因此把外壳固化为模板，构建时替换其中的 `main.scpt` 与运行时脚本。
+
+## 图标
+
+W 与 M 交叉编织的单色标识：W 的四个折点与 M 的两条斜笔在中心互相穿插、上下压叠，小尺寸下两个字母都还能辨认；白色实心笔画压在深靛蓝→紫罗兰竖向渐变的圆角方块上。
+
+- 主图：`assets/logo-1024.png`
+- 改主图后执行 `./make-icon.sh` 重新生成 `assets/applet.icns`，再运行 `./build.sh && ./install.sh` 更新桌面按钮
+
+## 示例
+
+`examples/示例.md` 是转换演示用源文件，`examples/示例.docx` 是它的转换结果（由本工具自身生成，可直接用 Word 打开对照版式）。
 
 ## 致谢
 

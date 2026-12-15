@@ -2,6 +2,7 @@
 dist/
 *.zip
 *.docx
+!examples/*.docx
 *.pdf
 __pycache__/
 assets/*.iconset/
