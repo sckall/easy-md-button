@@ -1,0 +1,6 @@
+.DS_Store
+dist/
+*.zip
+*.docx
+*.pdf
+__pycache__/
