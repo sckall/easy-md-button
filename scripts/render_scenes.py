@@ -52,7 +52,7 @@ def encode(out, count, fps, prefix):
         '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(mp4),
     ], check=True)
 
-    scale = 900 if prefix == 'demo' else 1200
+    scale = 1200 if prefix == 'demo' else 1200
     subprocess.run([
         'ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp4),
         '-vf', ('fps=%d,scale=%d:-1:flags=lanczos,split[s0][s1];'
@@ -69,7 +69,7 @@ def main():
     args = parser.parse_args()
 
     if args.target == 'demo':
-        out, count = render(DEMO / 'scene-demo.html', 1280, 720, 30, 9.0, 'demo')
+        out, count = render(DEMO / 'scene-demo.html', 1600, 900, 30, 9.0, 'demo')
         mp4, gif = encode(out, count, 30, 'demo')
         print('输出：%s / %s' % (mp4, gif))
     elif args.target == 'promo':
@@ -77,7 +77,7 @@ def main():
         mp4, gif = encode(out, count, 30, 'promo')
         print('输出：%s / %s' % (mp4, gif))
     else:
-        render(DEMO / 'scene-demo.html', 1280, 720, 30, 9.0, 'shots')
+        render(DEMO / 'scene-demo.html', 1600, 900, 30, 9.0, 'shots')
         print('静帧输出目录：%s' % (FRAMES / 'shots'))
 
 

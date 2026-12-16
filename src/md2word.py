@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """将单份 Markdown 图文导出为 Word；不拼接相邻文档或未引用图片。
 
-版式标准来自生物命题工作台 scripts/导出Word.py：
-A4 页面，上下 2 cm、左右 2.2 cm；正文 Times New Roman / 宋体 11 pt、1.25 倍行距、
+版式规则（A4 页面，上下 2 cm、左右 2.2 cm；正文 Times New Roman / 宋体 11 pt、1.25 倍行距、
 段后 6 pt；标题 16/14/12 pt 加粗；图片宽度不超过 6.5 in 且按长宽比缩放；
 表格重建为 Table Grid，跨页重复表头，行不可拆分。
 """

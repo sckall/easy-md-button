@@ -1,5 +1,5 @@
 #!/bin/bash
-# New Markdown.app 拖拽转换：Markdown -> Word（与生物命题工作台同一版式标准）
+# New Markdown.app 拖拽转换：Markdown -> Word（版式规则集中于 md2word.py）
 # 用法：convert.sh --input <源.md> --target <目标.docx>
 set -uo pipefail
 

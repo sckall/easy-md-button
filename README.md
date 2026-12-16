@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo-1024.png" alt="New Markdown" width="96" />
+<img src="assets/logo-1024.png" alt="New Markdown" width="120" />
 
 # 便捷的 MD 按钮 · New Markdown
 
@@ -21,13 +21,19 @@
 
 ## 三十秒看懂
 
-![演示动效](assets/demo/demo.gif)
+<img src="assets/demo/demo.gif" width="100%" />
 
-<sub>演示动效：把 `细胞呼吸.md` 拖到 `New Markdown` 图标上 → 生成 `细胞呼吸.docx` → 访达中选中结果并弹出通知。</sub>
+<sub>把 `细胞呼吸.md` 拖到 `New Markdown` 图标上 → 生成 `细胞呼吸.docx` → 访达中选中结果并弹出通知。</sub>
 
-完整版是同一套**使用场景演示**（约 30 秒，中文配音 + 硬字幕），在 [`assets/demo/promo.mp4`](assets/demo/promo.mp4)：桌面上的图标 → 双击新建 → 拖起 md → 松手生成 → 访达里多出 docx → 通知送达。封面：
+完整版是同一套**使用场景演示**（约 28 秒，中文配音 + 硬字幕），在 [`assets/demo/promo.mp4`](assets/demo/promo.mp4)。封面：
 
-![宣传片封面](assets/demo/promo-cover.png)
+<img src="assets/demo/promo-cover.png" width="100%" />
+
+三步拆开看：
+
+| ① 拖到图标上 | ② 转换中 | ③ 生成并通知 |
+| :---: | :---: | :---: |
+| <img src="assets/demo/screenshots/01-drag-to-icon.png" width="100%" alt="拖拽到图标" /> | <img src="assets/demo/screenshots/02-converting.png" width="100%" alt="转换中" /> | <img src="assets/demo/screenshots/03-generated.png" width="100%" alt="生成并通知" /> |
 
 ### 三个动作
 
@@ -39,11 +45,25 @@
 
 ---
 
+## 输入长什么样，输出就是什么样
+
+左边是拖进去的 Markdown，右边是拖完拿到的 Word——**同一份内容，版式规则写死在代码里**。
+
+| 拖入的 Markdown | 生成的 Word |
+| :---: | :---: |
+| <img src="assets/preview/markdown-preview.png" width="100%" alt="Markdown 输入预览" /> | <img src="assets/preview/word-preview.png" width="100%" alt="Word 输出预览" /> |
+
+两边的正文、标题层级、列表、代码块、表格一一对应：Markdown 里的 `#` `##` `###` 变成 Word 的一二三级标题，`|…|` 表格变成带边框的原生表格（跨页重复表头），`**加粗**` `*斜体*` 保持原样，代码块转成等宽底纹段落。
+
+> 两张图都由仓库里的真实文件渲染而来：左边是 `examples/示例.md`，右边是用本工具生成的 `examples/示例.docx`（版式参数直接从 docx 中读出，不是画出来的示意图）。
+
+---
+
 ## 为什么做它
 
 写 Markdown 很快，但要把它交出去——发给别人、贴进材料、走流程——常常还得变成 Word。多数工具要么先点开导出、要么导出一堆样式不可控的文档。
 
-这个按钮只做一件事：**把文件拖上去，拿到的就是能直接发出去的 Word**。转换规则不是拍脑袋定的，而是逐条对齐【项目1】高中生物学命题工作台的通用导出实现，同一份 Markdown 在两边转出来的版式完全一致。
+这个按钮只做一件事：**把文件拖上去，拿到的就是能直接发出去的 Word**。
 
 | | 编辑器导出 | 这个按钮 |
 | --- | --- | --- |
@@ -78,6 +98,8 @@ cd easy-md-button
 
 `./install.sh --build` 可一步完成构建与安装。改完 `src/` 里的任何文件后，重跑这两条命令即可更新桌面按钮。
 
+也可以直接下载 [Release v0.2.0](https://github.com/sckall/easy-md-button/releases/tag/v0.2.0) 里的 `New Markdown.app.zip`，解压后把 App 拖到桌面。
+
 ### 使用
 
 1. 把 `New Markdown.app` 拖到桌面（或按 ⌘⌥T 固定在程序坞）
@@ -93,7 +115,7 @@ cd easy-md-button
 | 场景 | 行为 |
 | --- | --- |
 | 输出位置 | 源 `.md` 所在目录，源文件保持不变 |
-| 文件命名 | `名称.docx`；已存在则依次 `名称 (2).docx`、`名称 (3).docx`（与生物命题工作台导出规则一致） |
+| 文件命名 | `名称.docx`；已存在则依次 `名称 (2).docx`、`名称 (3).docx` |
 | 多文件 | 支持一次拖入多个，依次转换并汇总通知 |
 | 非 Markdown | 自动跳过，只在通知里提示一句，不打断操作 |
 | 转换失败 | 弹窗列出文件名与原因（例如图片缺失、依赖未装） |
@@ -104,7 +126,7 @@ cd easy-md-button
 
 ## Word 版式标准
 
-转换器 `src/md2word.py` 源自【项目1】高中生物学命题工作台的 `scripts/导出Word.py`，与工作台「一键导出 Word 到桌面」使用**同一套版式**：
+版式规则集中在 `src/md2word.py` 的 `reference_document()` 里，一处改、全局生效：
 
 | 项目 | 取值 |
 | --- | --- |
@@ -119,8 +141,6 @@ cd easy-md-button
 实现路径：pandoc 解析为 AST → 套用现场生成的 `reference.docx` 版式 → `python-docx` 后处理（分页控制、表格重建、图宽约束）。
 
 完整规则与取舍说明见 **[docs/Word版式标准.md](docs/Word版式标准.md)**。
-
-> **关于另一套标准**：工作台的 `agents/.../Word输出格式.md`（宋体 10.5 pt、1.15 倍行距、图宽 ≤ 10.5 cm）是**六栏试题专用**版式。该文件第 28 行写明「无需给通用文档转换器添加试题专用栏目」，因此本工具没有采用它——通用转换器不做试题专用栏目。
 
 ---
 
@@ -151,24 +171,26 @@ App 外壳（applet 可执行文件 + 图标）固化在 `template/`，构建时
 便捷的MD按钮/
 ├── src/
 │   ├── main.applescript   # AppleScript 源码：双击新建 md + 拖拽转 Word
-│   ├── md2word.py         # Markdown → Word 转换器（版式标准同生物命题工作台）
+│   ├── md2word.py         # Markdown → Word 转换器（含全部版式规则）
 │   └── convert.sh         # 依赖探测、临时文件、错误提示
 ├── assets/
 │   ├── logo-1024.png      # App 图标主图（W × M 交叉编织）
 │   ├── applet.icns        # macOS 全尺寸图标
-│   └── demo/              # 演示与宣传片素材
-│       ├── demo.gif / demo.mp4        演示动效
-│       ├── promo.mp4 / promo-cover.png 宣传短片与封面
-│       ├── scene-demo.html / scene-promo.html  场景源码
-│       └── screenshots/    README 用静帧
+│   ├── demo/              # 演示与宣传片素材
+│   │   ├── demo.gif / demo.mp4        演示动效
+│   │   ├── promo.mp4 / promo-cover.png 宣传短片与封面
+│   │   ├── scene-demo.html / scene-promo.html  场景源码
+│   │   └── screenshots/    README 用静帧
+│   └── preview/           # 输入 Markdown / 输出 Word 对照大图
 ├── examples/
-│   ├── 示例.md            # 转换演示源文件
+│   ├── 示例.md            # 转换示例源文件
 │   └── 示例.docx          # 示例转换结果（由本工具生成）
 ├── template/
 │   └── New Markdown.app/  # App 外壳模板
 ├── scripts/
 │   ├── render_scenes.py   # 场景 → 帧序列 → mp4/gif
-│   └── build_promo.py     # 旁白时间轴 → 场景 → 配音字幕成片 → 封面
+│   ├── build_promo.py     # 旁白时间轴 → 场景 → 配音字幕成片 → 封面
+│   └── render_preview.py  # 输入/输出对照大图
 ├── docs/
 │   ├── Word版式标准.md
 │   └── 推广素材.md         # 标题/简介/话题/封面与合规自检
@@ -177,7 +199,7 @@ App 外壳（applet 可执行文件 + 图标）固化在 `template/`，构建时
 └── make-icon.sh           # 由 logo-1024.png 重新生成 applet.icns
 ```
 
-演示与宣传片都是**可复现**的：改 `assets/demo/scene-*.html` 或旁白，再跑 `scripts/` 下的脚本即可重新出片，不需要手工剪辑。
+演示与宣传片、对照大图都是**可复现**的：改 `assets/demo/scene-*.html`、`examples/示例.md` 或旁白，再跑 `scripts/` 下的脚本即可重新出图出片，不需要手工剪辑。
 
 ---
 
@@ -206,10 +228,11 @@ A：暂不支持。这是一个 macOS 桌面按钮，依赖 AppleScript、Finder
 ## 路线图
 
 - [x] 拖拽 Markdown → Word
-- [x] 版式标准对齐生物命题工作台
+- [x] 版式规则集中可配置
 - [x] 双击新建 md 并自动改名
 - [x] App 图标（`make-icon.sh` 可复现）
 - [x] 演示动效与宣传短片（脚本可复现）
+- [x] 输入/输出对照大图
 - [ ] 一键把整个文件夹批量转换
 - [ ] 可配置的输出目录与样式模板
 - [ ] 在通知里提供「打开结果」按钮
@@ -220,24 +243,25 @@ A：暂不支持。这是一个 macOS 桌面按钮，依赖 AppleScript、Finder
 
 ## 更新日志
 
+### v0.3.0 · 2026-12-16
+
+- README 扩充：徽章、输入/输出对照大图、为什么做它、依赖与构建、完整规则表、版式标准、工作原理、FAQ、路线图
+- 新增 `scripts/render_preview.py`：由真实 md / docx 渲染对照大图
+- 演示动效改为 1600×900 重出，README 内图片铺满栏宽
+- 新增 `LICENSE`（MIT）与 `docs/推广素材.md`
+- 宣传片改为纯使用场景演示（桌面实拍风格，非产品页排版）
+
 ### v0.2.0 · 2026-12-16
 
 - 新增 W × M 交叉编织的 App 图标（`make-icon.sh` 可重新生成）
-- 新增演示动效与 30 秒宣传短片（含中文配音、硬字幕、封面），全部由脚本产出
-- README 重写：功能对照、版式标准、工作原理、FAQ、路线图
-- 仓库结构化：`src/` `assets/` `examples/` `template/` `scripts/` `docs/`
+- 新增演示动效与宣传短片（含中文配音、硬字幕、封面），全部由脚本产出
 
 ### v0.1.0 · 2026-12-15
 
 - 首个可用版本：双击新建 md、拖拽转 Word、同名自动避让
-- 转换器对齐生物命题工作台 `scripts/导出Word.py`
+- 确立固定版式规则（A4 / 宋体 / 表格跨页表头 / 图片限宽）
 
 ---
-
-## 致谢
-
-版式标准与转换器来自 **【项目1】高中生物学命题工作台** 的 `scripts/导出Word.py`。
-宣传片的成片规范（配音—字幕—封面—发布前合规自检）参考 `artifact-template-biology` skill 的视频产线。
 
 ## License
 

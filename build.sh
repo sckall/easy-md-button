@@ -4,7 +4,7 @@
 # 思路：App 的「外壳」（applet 可执行文件、图标、Info.plist 骨架）来自 template/，
 #       真正需要版本管理的只有 src/ 里的三个源文件：
 #         - main.applescript  AppleScript 源码（编译为 Contents/Resources/Scripts/main.scpt）
-#         - md2word.py        Markdown -> Word 转换器（版式标准同生物命题工作台）
+#         - md2word.py        Markdown -> Word 转换器（含全部版式规则）
 #         - convert.sh        依赖探测与临时文件包装
 #
 # 用法：./build.sh
