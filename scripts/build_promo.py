@@ -21,7 +21,7 @@ AUDIO = BUILD / 'audio'
 FRAMES = BUILD / 'frames/promo'
 
 TEXTS = [
-    '这是一个放在 Mac 桌面上的小按钮，名字叫 New Markdown。',
+    '这是一个放在 Mac 桌面上的小按钮，叫 easy-md-button。',
     '双击它，立刻创建一个空白的 Markdown 文件。',
     '更常用的是，把写好的 Markdown 直接拖到图标上。',
     '松手，几秒钟后，同一个目录里就多出一份排好版的 Word 文档。',

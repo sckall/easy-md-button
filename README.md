@@ -2,9 +2,11 @@
 
 <img src="assets/logo-1024.png" alt="New Markdown" width="120" />
 
-# 便捷的 MD 按钮 · New Markdown
+# easy-md-button · 便捷的 MD 按钮
 
 **拖一下，Markdown 就成了 Word。**
+
+> 项目名 **easy-md-button**；桌面上那个按钮的 App 文件名是 `New Markdown.app`。
 
 一个放在 macOS 桌面上的小按钮：双击新建空白的 `.md`，把写好的 Markdown 拖到它身上，同目录下就多出一份排好版的 `.docx`。
 
@@ -23,7 +25,7 @@
 
 <img src="assets/demo/demo.gif" width="100%" />
 
-<sub>把 `细胞呼吸.md` 拖到 `New Markdown` 图标上 → 生成 `细胞呼吸.docx` → 访达中选中结果并弹出通知。</sub>
+<sub>把 `细胞呼吸.md` 拖到桌面上的 `New Markdown` 图标上 → 生成 `细胞呼吸.docx` → 访达中选中结果并弹出通知。</sub>
 
 完整版是同一套**使用场景演示**（约 28 秒，中文配音 + 硬字幕），在 [`assets/demo/promo.mp4`](assets/demo/promo.mp4)。封面：
 
