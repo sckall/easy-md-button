@@ -208,6 +208,9 @@ const factRows = [...document.querySelectorAll('.facts .row')];
 const url = document.getElementById('url');
 const subtitle = document.getElementById('subtitle');
 
+const PARAMS = new URLSearchParams(location.search);
+const HIDE_SUBTITLE = PARAMS.get('hide') === 'subtitle' || PARAMS.get('hide') === 'all';
+const HIDE_URL = PARAMS.get('hide') === 'url' || PARAMS.get('hide') === 'all';
 const L = (window.PROMO_TIMING && window.PROMO_TIMING.lines) || [];
 const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -303,7 +306,7 @@ window.setFrame = function (t) {
   }
 
   // 第 6 句：仓库地址
-  if (t >= startOf(5)) {
+  if (t >= startOf(5) && !HIDE_URL) {
     url.style.opacity = Math.min(1, seg(t, startOf(5), startOf(5) + 0.8) * 1.4);
     const k = easeInOut(seg(t, endOf(5) - 0.2, endOf(5) + 0.6));
     cx = lerp(APP_POS.x + 52, 760, k);
@@ -315,10 +318,11 @@ window.setFrame = function (t) {
 
   // 字幕
   let active = null;
+  if (HIDE_SUBTITLE) { subtitle.style.opacity = 0; }
   for (const line of L) {
     if (t >= line.start - 0.15 && t <= line.end + 0.25) { active = line; break; }
   }
-  if (active) {
+  if (active && !HIDE_SUBTITLE) {
     subtitle.textContent = active.text;
     const fadeIn = seg(t, active.start - 0.15, active.start + 0.2);
     const fadeOut = 1 - seg(t, active.end + 0.05, active.end + 0.25);

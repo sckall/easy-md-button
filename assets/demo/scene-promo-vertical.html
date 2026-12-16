@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>竖屏场景：桌面上的 New Markdown（放大版）</title>
+<script src="promo-timing.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(1200px 900px at 22% 10%, #2b3a67 0%, rgba(43,58,103,0) 58%),
+      radial-gradient(900px 760px at 84% 78%, #5a3a72 0%, rgba(90,58,114,0) 60%),
+      linear-gradient(160deg, #131c36 0%, #1b2547 54%, #241934 100%);
+    color: #eef2ff;
+    font-family: "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .head { position: absolute; top: 110px; left: 0; right: 0; text-align: center; }
+  .head img { width: 150px; height: 150px; border-radius: 36px; display: block; margin: 0 auto; }
+  .head h1 { margin-top: 26px; font-size: 54px; font-weight: 700; letter-spacing: 1px; }
+  .head p { margin-top: 12px; font-size: 30px; color: #c3cdee; letter-spacing: 1px; }
+
+  .node { position: absolute; will-change: transform, opacity; }
+  .label {
+    text-align: center; font-size: 27px; color: #e9edff; margin-top: 10px;
+    text-shadow: 0 2px 5px rgba(0,0,0,.7);
+  }
+  .paper {
+    width: 132px; height: 166px; border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #e9edf6 100%);
+    box-shadow: 0 14px 34px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.6);
+    position: relative;
+  }
+  .paper::after {
+    content: ""; position: absolute; right: 0; top: 0;
+    border-width: 0 36px 36px 0; border-style: solid;
+    border-color: transparent #cfd8ea transparent transparent;
+    border-radius: 0 14px 0 0;
+  }
+  .paper .tag {
+    position: absolute; left: 0; right: 0; top: 66px; text-align: center;
+    font-size: 40px; font-weight: 700;
+  }
+  .paper.md .tag { color: #4a5b8c; }
+  .paper.docx .tag { color: #2a5bb8; font-size: 30px; }
+  .appicon {
+    width: 186px; height: 186px; border-radius: 44px; background: #fff;
+    box-shadow: 0 16px 40px rgba(0,0,0,.5);
+  }
+  .appicon img { width: 100%; height: 100%; border-radius: 44px; display: block; }
+  .ring {
+    position: absolute; width: 244px; height: 244px; border-radius: 50%;
+    border: 5px solid rgba(150,190,255,.0); left: -29px; top: -29px;
+  }
+  .cursor { position: absolute; width: 54px; height: 54px; will-change: transform; }
+  .cursor svg { width: 54px; height: 54px; filter: drop-shadow(0 3px 9px rgba(0,0,0,.6)); }
+
+  .toast {
+    position: absolute; left: 46px; top: 470px; width: 640px;
+    background: rgba(248,250,255,.96); color: #1b2233;
+    border-radius: 26px; padding: 24px 26px; display: flex; gap: 20px;
+    box-shadow: 0 24px 56px rgba(0,0,0,.5);
+  }
+  .toast .dot {
+    width: 62px; height: 62px; border-radius: 16px; flex: none;
+    background: linear-gradient(140deg, #4c5fd7, #7a4bb5);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font-size: 24px; font-weight: 700;
+  }
+  .toast .t1 { font-size: 27px; font-weight: 600; margin-top: 4px; }
+  .toast .t2 { font-size: 24px; color: #5a6377; margin-top: 6px; }
+
+  .finder {
+    position: absolute; width: 620px; border-radius: 20px; overflow: hidden;
+    background: rgba(246,248,253,.95); color: #1d2433;
+    box-shadow: 0 26px 60px rgba(0,0,0,.5);
+  }
+  .finder .bar {
+    height: 66px; background: rgba(222,228,240,.97); display: flex;
+    align-items: center; gap: 13px; padding: 0 24px;
+    border-bottom: 1px solid rgba(0,0,0,.07);
+  }
+  .finder .dot { width: 17px; height: 17px; border-radius: 50%; }
+  .finder .bar .t { margin-left: 14px; font-size: 26px; color: #46506a; }
+  .finder ul { list-style: none; padding: 14px 0 18px; }
+  .finder li {
+    display: flex; align-items: center; gap: 16px; padding: 15px 26px;
+    font-size: 27px; color: #2b3348;
+  }
+  .finder li .ic {
+    width: 38px; height: 46px; border-radius: 5px; background: linear-gradient(180deg,#fff,#dfe6f2);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.09); position: relative; flex: none;
+  }
+  .finder li .ic::after {
+    content: ""; position: absolute; right: 0; top: 0;
+    border-width: 0 12px 12px 0; border-style: solid;
+    border-color: transparent #c9d2e4 transparent transparent;
+  }
+  .finder li.sel { background: rgba(90,120,220,.22); }
+
+  .rename {
+    position: absolute; padding: 8px 16px; border-radius: 10px; background: #fff;
+    border: 3px solid #3b7bff; color: #16203c; font-size: 27px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.35); white-space: nowrap;
+  }
+  .rename .caret {
+    display: inline-block; width: 3px; height: 30px; background: #16203c;
+    vertical-align: -5px; margin-left: 3px;
+  }
+  .facts {
+    position: absolute; left: 46px; top: 470px; width: 800px;
+    border-radius: 24px; padding: 28px 32px;
+    background: rgba(20,28,52,.72); border: 1px solid rgba(255,255,255,.18);
+  }
+  .facts h4 { font-size: 26px; font-weight: 600; color: #aab8e6; margin-bottom: 18px; letter-spacing: 1px; }
+  .facts .row { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 29px; color: #eef2ff; }
+  .facts .row i {
+    width: 13px; height: 13px; border-radius: 4px; flex: none;
+    background: linear-gradient(140deg, #6f8cff, #b06adf);
+  }
+  .caption {
+    position: absolute; left: 70px; right: 70px; top: 1265px; text-align: center;
+    font-size: 47px; font-weight: 600; line-height: 1.5; color: #ffffff;
+    text-shadow: 0 3px 16px rgba(0,0,0,.9); opacity: 0;
+  }
+  .hint {
+    position: absolute; left: 0; right: 0; top: 1450px; text-align: center;
+    font-size: 31px; color: rgba(206,216,244,.72); opacity: 0;
+  }
+  .tip {
+    position: absolute; left: 0; right: 0; top: 1580px; text-align: center;
+    font-size: 27px; color: rgba(180,192,224,.55); opacity: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="../logo-1024.png" alt="" />
+    <h1>拖一下，就成了 Word</h1>
+    <p>macOS 桌面小按钮</p>
+  </div>
+
+  <div class="node" id="mdFile">
+    <div class="paper md"><div class="tag">MD</div></div>
+    <div class="label">细胞呼吸.md</div>
+  </div>
+
+  <div class="node" id="appIcon">
+    <div class="ring" id="ring"></div>
+    <div class="appicon"><img src="../logo-1024.png" alt="" /></div>
+    <div class="label">New Markdown</div>
+  </div>
+
+  <div class="node" id="docFile" style="opacity:0">
+    <div class="paper docx"><div class="tag">W</div></div>
+    <div class="label">细胞呼吸.docx</div>
+  </div>
+
+  <div class="finder" id="finder" style="opacity:0">
+    <div class="bar">
+      <span class="dot" style="background:#ff5f57"></span>
+      <span class="dot" style="background:#febc2e"></span>
+      <span class="dot" style="background:#28c840"></span>
+      <span class="t">桌面</span>
+    </div>
+    <ul>
+      <li id="rowMd"><span class="ic"></span><span>细胞呼吸.md</span></li>
+      <li id="rowDoc" style="opacity:0"><span class="ic"></span><span>细胞呼吸.docx</span></li>
+    </ul>
+  </div>
+
+  <div class="rename" id="rename" style="opacity:0">new-markdown-file.md<span class="caret" id="caret"></span></div>
+
+  <div class="facts" id="facts" style="opacity:0">
+    <h4>导出的 Word 版式</h4>
+    <div class="row" data-i="0"><i></i><span>A4 页面 · 上下 2 cm、左右 2.2 cm</span></div>
+    <div class="row" data-i="1"><i></i><span>宋体正文 · 11 pt · 1.25 倍行距</span></div>
+    <div class="row" data-i="2"><i></i><span>表格跨页重复表头 · 图片自动限宽</span></div>
+  </div>
+
+  <div class="toast" id="toast" style="opacity:0">
+    <div class="dot">MD</div>
+    <div>
+      <div class="t1">已生成 Word</div>
+      <div class="t2">细胞呼吸.docx</div>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor" style="opacity:0">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M5 2 L5 19 L9.2 15.2 L12 22 L15.4 20.6 L12.6 14 L18 13.6 Z"
+            fill="#ffffff" stroke="#1b2233" stroke-width="1.2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="caption" id="caption"></div>
+  <div class="hint" id="hint">把 Markdown 拖到图标上，松手就有排好版的 Word</div>
+  <div class="tip" id="tip">评论区聊聊：你的 Markdown 最后都交成了什么格式？</div>
+
+<script>
+const mdFile = document.getElementById('mdFile');
+const appIcon = document.getElementById('appIcon');
+const docFile = document.getElementById('docFile');
+const cursor = document.getElementById('cursor');
+const toast = document.getElementById('toast');
+const ring = document.getElementById('ring');
+const finder = document.getElementById('finder');
+const rowDoc = document.getElementById('rowDoc');
+const rename = document.getElementById('rename');
+const caret = document.getElementById('caret');
+const facts = document.getElementById('facts');
+const factRows = [...document.querySelectorAll('.facts .row')];
+const caption = document.getElementById('caption');
+const hint = document.getElementById('hint');
+const tip = document.getElementById('tip');
+
+const L = (window.PROMO_TIMING && window.PROMO_TIMING.lines) || [];
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const startOf = i => (L[i] && L[i].start) || 0;
+const endOf = i => (L[i] && L[i].end) || 0;
+
+const MD_POS = { x: 56, y: 700 };
+const APP_POS = { x: 120, y: 950 };
+const FINDER_POS = { x: 396, y: 700 };
+
+window.setFrame = function (t) {
+  mdFile.style.transform = `translate(${MD_POS.x}px, ${MD_POS.y}px)`;
+  mdFile.style.opacity = 1;
+  appIcon.style.transform = `translate(${APP_POS.x}px, ${APP_POS.y}px)`;
+  docFile.style.opacity = 0;
+  finder.style.opacity = 0;
+  rowDoc.style.opacity = 0;
+  rename.style.opacity = 0;
+  facts.style.opacity = 0;
+  factRows.forEach(r => r.style.opacity = 0);
+  toast.style.opacity = 0;
+  toast.style.transform = 'translate(-70px, 0)';
+  rowDoc.classList.remove('sel');
+
+  let cx = 540, cy = 1180, vis = 1, pressed = 0;
+
+  if (t < startOf(1)) {
+    const k = easeInOut(seg(t, 0.6, startOf(1) - 0.2));
+    cx = lerp(540, APP_POS.x + 93, k);
+    cy = lerp(1180, APP_POS.y + 93, k);
+  }
+
+  if (t >= startOf(1) && t < startOf(2)) {
+    cx = APP_POS.x + 93; cy = APP_POS.y + 93;
+    pressed = (Math.sin((t - startOf(1)) * 12) > 0.4) ? 1 : 0;
+    rename.style.opacity = Math.min(1, seg(t, startOf(1) + 1.5, startOf(1) + 2.0) * 1.5);
+    rename.style.transform = `translate(${APP_POS.x + 40}px, ${APP_POS.y + 210}px)`;
+    caret.style.opacity = (Math.sin(t * 9) > 0 ? 1 : 0.15);
+  }
+
+  if (t >= startOf(2) && t < startOf(3)) {
+    const k = easeInOut(seg(t, startOf(2) + 0.5, startOf(3) - 0.4));
+    cx = lerp(MD_POS.x + 66, APP_POS.x - 40, k) - 60 * Math.sin(k * Math.PI);
+    cy = lerp(MD_POS.y + 83, APP_POS.y - 30, k) - 90 * Math.sin(k * Math.PI);
+    pressed = 1;
+    const dx = lerp(MD_POS.x, APP_POS.x - 76, k) - 60 * Math.sin(k * Math.PI);
+    const dy = lerp(MD_POS.y, APP_POS.y - 70, k) - 90 * Math.sin(k * Math.PI);
+    mdFile.style.transform = `translate(${dx}px, ${dy}px) scale(${1 - 0.05 * k}) rotate(${lerp(0, -6, k)}deg)`;
+    mdFile.style.opacity = 1 - 0.3 * k;
+  }
+
+  if (t >= startOf(3)) {
+    cx = APP_POS.x + 93; cy = APP_POS.y + 93; pressed = 1;
+    mdFile.style.opacity = 1;
+    mdFile.style.transform = `translate(${MD_POS.x}px, ${MD_POS.y}px)`;
+
+    const pulse = Math.sin(seg(t, startOf(3), startOf(3) + 2.6) * Math.PI);
+    ring.style.borderColor = `rgba(150,190,255,${pulse * 0.85})`;
+    appIcon.style.transform = `translate(${APP_POS.x}px, ${APP_POS.y}px) scale(${1 + 0.07 * pulse})`;
+
+    const fw = easeOut(seg(t, startOf(3) + 1.4, startOf(3) + 2.2));
+    finder.style.opacity = Math.min(1, seg(t, startOf(3) + 1.4, startOf(3) + 1.9) * 1.6);
+    finder.style.transform = `translate(${FINDER_POS.x}px, ${FINDER_POS.y + (1 - fw) * 26}px)`;
+    rowDoc.style.opacity = Math.min(1, seg(t, startOf(3) + 2.0, startOf(3) + 2.6) * 1.6);
+
+    const dfly = easeInOut(seg(t, startOf(3) + 1.6, startOf(3) + 2.8));
+    docFile.style.opacity = Math.min(1, seg(t, startOf(3) + 1.6, startOf(3) + 2.0) * 1.6);
+    docFile.style.transform =
+      `translate(${lerp(APP_POS.x + 40, MD_POS.x + 180, dfly)}px, ${lerp(APP_POS.y + 40, MD_POS.y + 60, dfly)}px) ` +
+      `scale(${0.6 + 0.4 * easeOut(seg(t, startOf(3) + 1.6, startOf(3) + 2.4))})`;
+
+    const tk = easeOut(seg(t, startOf(3) + 2.6, startOf(3) + 3.2));
+    toast.style.opacity = Math.min(1, seg(t, startOf(3) + 2.6, startOf(3) + 3.0) * 1.6);
+    toast.style.transform = `translate(${(1 - tk) * -70}px, 0)`;
+  }
+
+  if (t >= startOf(4)) {
+    const fade = 1 - seg(t, endOf(4), endOf(4) + 0.6);
+    facts.style.opacity = Math.min(1, seg(t, startOf(4), startOf(4) + 0.8) * 1.4) * fade;
+    factRows.forEach((row, index) => {
+      const at = startOf(4) + 0.9 + index * 1.9;
+      row.style.opacity = Math.min(1, seg(t, at, at + 0.6) * 1.5);
+    });
+    rowDoc.classList.add('sel');
+  }
+
+  if (t >= startOf(5)) {
+    const k = easeInOut(seg(t, endOf(5) - 0.2, endOf(5) + 0.6));
+    cx = lerp(APP_POS.x + 93, 520, k);
+    cy = lerp(APP_POS.y + 93, 1150, k);
+  }
+
+  cursor.style.opacity = vis;
+  cursor.style.transform = `translate(${cx}px, ${cy}px) scale(${pressed ? 0.86 : 1})`;
+
+  let active = null;
+  for (const line of L) {
+    if (t >= line.start - 0.15 && t <= line.end + 0.25) { active = line; break; }
+  }
+  if (active) {
+    caption.textContent = active.text;
+    const fadeIn = seg(t, active.start - 0.15, active.start + 0.2);
+    const fadeOut = 1 - seg(t, active.end + 0.05, active.end + 0.25);
+    caption.style.opacity = Math.min(1, fadeIn * 1.6) * Math.min(1, fadeOut * 1.6);
+  } else {
+    caption.style.opacity = 0;
+  }
+
+  hint.style.opacity = Math.min(1, seg(t, 23.6, 24.6) * 1.4);
+  tip.style.opacity = Math.min(1, seg(t, 25.4, 26.4) * 1.4);
+};
+</script>
+</body>
+</html>

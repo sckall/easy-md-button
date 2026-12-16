@@ -26,7 +26,7 @@ TEXTS = [
     '更常用的是，把写好的 Markdown 直接拖到图标上。',
     '松手，几秒钟后，同一个目录里就多出一份排好版的 Word 文档。',
     'A4 页面，宋体正文，表格跨页重复表头，图片自动限宽，版式固定，随时复现。',
-    '开源在 GitHub：sckall，easy-md-button。',
+    '开源免费，一个小按钮，评论区聊聊你的用法。',
 ]
 
 LEAD = 0.6
@@ -197,6 +197,81 @@ def mux():
     print('成片：%s' % final)
 
 
+def render_vertical():
+    """抖音竖屏版：1080x1920，桌面元素重排并放大，字幕在外层渲染。"""
+    timing = json.loads((BUILD / 'promo-timing.json').read_text(encoding='utf-8'))
+    total = timing['total']
+    count = int(total * FPS)
+    from playwright.sync_api import sync_playwright
+
+    frames = FRAMES / 'vertical'
+    if frames.exists():
+        subprocess.run(['rm', '-rf', str(frames)], check=True)
+    frames.mkdir(parents=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel='chrome')
+        page = browser.new_page(viewport={'width': 1080, 'height': 1920},
+                                device_scale_factor=1)
+        page.goto((DEMO / 'scene-promo-vertical.html').as_uri())
+        page.wait_for_timeout(500)
+        page.set_default_timeout(60000)
+        for index in range(count):
+            for attempt in range(3):
+                try:
+                    page.evaluate('window.setFrame(%f)' % (index / FPS))
+                    page.screenshot(path=str(frames / ('%05d.png' % index)), timeout=60000)
+                    break
+                except Exception as error:
+                    print('  竖屏帧 %d 第 %d 次重试：%s' % (index, attempt + 1, error), flush=True)
+                    page.wait_for_timeout(400)
+            else:
+                raise SystemExit('竖屏帧 %d 连续三次截图失败，终止渲染。' % index)
+            if index % 50 == 0:
+                print('  竖屏帧 %d/%d' % (index, count), flush=True)
+        browser.close()
+    print('竖屏帧序列：%d' % count)
+    return frames, count
+
+
+def mux_vertical():
+    timing = json.loads((BUILD / 'promo-timing.json').read_text(encoding='utf-8'))
+    frames = FRAMES / 'vertical'
+    silent = BUILD / 'promo-vertical-silent.mp4'
+    subprocess.run([
+        'ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS),
+        '-i', str(frames / '%05d.png'), '-c:v', 'libx264', '-preset', 'slow',
+        '-crf', '20', '-pix_fmt', 'yuv420p', str(silent),
+    ], check=True)
+
+    filters = []
+    labels = []
+    for line in timing['lines']:
+        delay = int(line['start'] * 1000)
+        label = 'v%d' % line['index']
+        filters.append('[%d:a]adelay=%d|%d[%s]' % (line['index'] - 1, delay, delay, label))
+        labels.append('[%s]' % label)
+    mixed = BUILD / 'promo-voice-vertical.m4a'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] +
+                   [a for line in timing['lines'] for a in ('-i', line['audio'])] +
+                   ['-filter_complex', ';'.join(filters) + ';' + ''.join(labels) +
+                    'amix=inputs=%d:normalize=0[out]' % len(labels),
+                    '-map', '[out]', '-c:a', 'aac', '-b:a', '160k', str(mixed)], check=True)
+
+    final = DEMO / 'promo-vertical.mp4'
+    subprocess.run([
+        'ffmpeg', '-y', '-loglevel', 'error', '-i', str(silent), '-i', str(mixed),
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', str(final),
+    ], check=True)
+
+    cover_at = min(timing['total'] - 0.5, timing['urlAt'] + 0.6)
+    subprocess.run([
+        'ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % cover_at, '-i', str(final),
+        '-frames:v', '1', '-q:v', '2', str(DEMO / 'promo-vertical-cover.png'),
+    ], check=True)
+    print('竖屏成片：%s' % final)
+
+
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else 'timing'
     if action == 'timing':
@@ -205,6 +280,10 @@ def main():
         render()
     elif action == 'mux':
         mux()
+    elif action == 'render-vertical':
+        render_vertical()
+    elif action == 'mux-vertical':
+        mux_vertical()
     else:
         raise SystemExit('未知动作：%s' % action)
 
