@@ -1,35 +1,106 @@
-# 便捷的 MD 按钮（New Markdown）
+<div align="center">
 
-macOS 桌面小工具：**双击**新建一个空白 Markdown 文件并自动进入改名状态；**把 `.md` 拖到图标上**即可按统一版式导出为 Word 文档。
+<img src="assets/logo-1024.png" alt="New Markdown" width="96" />
 
-```
-拖拽前：  某某笔记.md
-拖拽后：  某某笔记.docx   （生成在源文件同目录）
-```
+# 便捷的 MD 按钮 · New Markdown
 
-- 输出目录：源 `.md` 所在目录，源文件不被修改
-- 同名时自动递增：`某某笔记.docx` → `某某笔记 (2).docx` → `某某笔记 (3).docx`
-- 支持一次拖入多个文件；非 Markdown 文件自动跳过
-- 转换完成后在访达中选中结果并弹系统通知；失败时弹窗显示原因
+**拖一下，Markdown 就成了 Word。**
 
-## 环境依赖
+一个放在 macOS 桌面上的小按钮：双击新建空白的 `.md`，把写好的 Markdown 拖到它身上，同目录下就多出一份排好版的 `.docx`。
+
+[![macOS](https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple)](https://www.apple.com/macos/)
+[![pandoc](https://img.shields.io/badge/pandoc-required-534F87?style=flat-square)](https://pandoc.org/)
+[![Python](https://img.shields.io/badge/python-docx%20%2B%20Pillow-3776AB?style=flat-square)](https://python-docx.readthedocs.io/)
+[![License](https://img.shields.io/badge/license-MIT-2E7D32?style=flat-square)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/sckall/easy-md-button?style=flat-square)](https://github.com/sckall/easy-md-button)
+[![Last commit](https://img.shields.io/github/last-commit/sckall/easy-md-button?style=flat-square)](https://github.com/sckall/easy-md-button/commits/main)
+
+</div>
+
+---
+
+## 三十秒看懂
+
+![演示动效](assets/demo/demo.gif)
+
+<sub>演示动效：把 `细胞呼吸.md` 拖到 `New Markdown` 图标上 → 生成 `细胞呼吸.docx` → 访达中选中结果并弹出通知。</sub>
+
+完整版是同一套**使用场景演示**（约 30 秒，中文配音 + 硬字幕），在 [`assets/demo/promo.mp4`](assets/demo/promo.mp4)：桌面上的图标 → 双击新建 → 拖起 md → 松手生成 → 访达里多出 docx → 通知送达。封面：
+
+![宣传片封面](assets/demo/promo-cover.png)
+
+### 三个动作
+
+| 动作 | 结果 |
+| --- | --- |
+| **双击** 图标 | 在当前访达窗口（或桌面）新建空白 `.md`，并自动进入改名状态 |
+| **拖拽** `.md` 到图标 | 同目录生成同名 `.docx`，源文件不动 |
+| **重复拖拽** 同一文件 | 自动避让为 `名称 (2).docx`、`名称 (3).docx`，不覆盖旧文件 |
+
+---
+
+## 为什么做它
+
+写 Markdown 很快，但要把它交出去——发给别人、贴进材料、走流程——常常还得变成 Word。多数工具要么先点开导出、要么导出一堆样式不可控的文档。
+
+这个按钮只做一件事：**把文件拖上去，拿到的就是能直接发出去的 Word**。转换规则不是拍脑袋定的，而是逐条对齐【项目1】高中生物学命题工作台的通用导出实现，同一份 Markdown 在两边转出来的版式完全一致。
+
+| | 编辑器导出 | 这个按钮 |
+| --- | --- | --- |
+| 操作步数 | 打开 → 找到菜单 → 选格式 → 选路径 | 拖上去，松手 |
+| 版式 | 随软件默认而变 | A4 / 宋体 / 表格跨页表头 / 图片限宽，规则写死在代码里 |
+| 源文件 | 可能被改写 | 始终只读 |
+| 可复现 | 依赖软件版本 | 依赖仓库里的 `src/md2word.py`，任何人 clone 下来都得到同一结果 |
+
+---
+
+## 安装与使用
+
+### 依赖
 
 | 依赖 | 用途 | 安装 |
 | --- | --- | --- |
-| pandoc | Markdown → docx 转换 | `brew install pandoc` |
-| python-docx | Word 后处理（表格、段落样式） | `pip3 install python-docx` |
-| Pillow | 图片尺寸测量与格式转换 | `pip3 install pillow` |
-| rsvg-convert | SVG 转 PNG（可选，仅当文档引用 SVG） | `brew install librsvg` |
+| [pandoc](https://pandoc.org/) | Markdown → docx 转换 | `brew install pandoc` |
+| [python-docx](https://python-docx.readthedocs.io/) | Word 后处理（表格、段落样式） | `pip3 install python-docx` |
+| [Pillow](https://python-pillow.org/) | 图片尺寸测量与格式转换 | `pip3 install pillow` |
+| [librsvg](https://librsvg.sourceforge.io/) | SVG → PNG（可选，仅当文档引用 SVG） | `brew install librsvg` |
 
-`convert.sh` 会依次在 `/opt/homebrew/bin`、`/usr/local/bin`、conda、`/usr/bin` 中探测带 `python-docx` 与 `Pillow` 的解释器，并在 `PATH` 中补齐 pandoc 所在目录——GUI 环境下的 PATH 很短，这一层探测是必要的。
+> GUI 启动的 App 拿不到你 shell 里的 `PATH`，所以 `src/convert.sh` 会依次在 `/opt/homebrew/bin`、`/usr/local/bin`、conda、`/usr/bin` 中探测带 `python-docx` 与 `Pillow` 的解释器，并自行补齐 pandoc 所在目录——这一层探测是必要的，不是多余代码。
 
-## 使用
+### 从源码构建
 
-1. 构建：`./build.sh` → 产物在 `dist/New Markdown.app`
-2. 安装到桌面：`./install.sh`（或 `./install.sh --build` 先构建再安装）
-3. 把 `New Markdown.app` 拖到访达（或按 ⌘⌥T 锁定在程序坞）
+```bash
+git clone https://github.com/sckall/easy-md-button.git
+cd easy-md-button
+./build.sh          # 产物：dist/New Markdown.app
+./install.sh        # 安装/更新到桌面
+```
 
-首次运行「双击新建 md」并自动改名时，macOS 会要求给自动化/辅助功能权限；只拖拽转 Word 则不需要辅助功能权限。
+`./install.sh --build` 可一步完成构建与安装。改完 `src/` 里的任何文件后，重跑这两条命令即可更新桌面按钮。
+
+### 使用
+
+1. 把 `New Markdown.app` 拖到桌面（或按 ⌘⌥T 固定在程序坞）
+2. 写好的 `.md` 直接拖到它的图标上
+3. 访达里出现同名 `.docx`，同时收到系统通知
+
+> 首次使用「双击新建并自动改名」时，macOS 会请求自动化与辅助功能权限；**只做拖拽转换不需要辅助功能权限**。
+
+---
+
+## 拖拽转 Word 的完整规则
+
+| 场景 | 行为 |
+| --- | --- |
+| 输出位置 | 源 `.md` 所在目录，源文件保持不变 |
+| 文件命名 | `名称.docx`；已存在则依次 `名称 (2).docx`、`名称 (3).docx`（与生物命题工作台导出规则一致） |
+| 多文件 | 支持一次拖入多个，依次转换并汇总通知 |
+| 非 Markdown | 自动跳过，只在通知里提示一句，不打断操作 |
+| 转换失败 | 弹窗列出文件名与原因（例如图片缺失、依赖未装） |
+| 图片 | 按源 md 的相对路径解析；SVG 自动转 PNG；缺图会明确报错而不是静默跳过 |
+| 网络图片 | 不支持，会提示先存到本地（避免把外链内容写进交付文档） |
+
+---
 
 ## Word 版式标准
 
@@ -40,16 +111,41 @@ macOS 桌面小工具：**双击**新建一个空白 Markdown 文件并自动进
 | 纸张 | A4（21 × 29.7 cm） |
 | 页边距 | 上下 2 cm，左右 2.2 cm |
 | 正文 | Times New Roman + 宋体，11 pt，1.25 倍行距，段后 6 pt |
-| 标题 | H1/H2/H3 = 16 / 14 / 12 pt 加粗，段前段后保留 |
-| 图片 | 宽度不超过 6.5 in，且按长宽比缩放（长图不超宽） |
-| 表格 | 重建为 Table Grid，跨页重复表头，行不拆分，≥5 列时首列固定 3.2 cm |
-| 其他 | 题面下划线作为填空线保留，不被解析成强调标记；相对路径图片按源文件目录解析，SVG 自动转 PNG |
+| 标题 | H1 / H2 / H3 = 16 / 14 / 12 pt，加粗，段前段后保留 |
+| 图片 | 宽度不超过 6.5 in，按长宽比缩放（长图不超宽） |
+| 表格 | 重建为 Table Grid，跨页重复表头，行不拆分；≥ 5 列时首列固定 3.2 cm |
+| 其他 | 题面下划线作为填空线保留，不被解析成强调标记 |
 
-详细说明见 [docs/Word版式标准.md](docs/Word版式标准.md)。
+实现路径：pandoc 解析为 AST → 套用现场生成的 `reference.docx` 版式 → `python-docx` 后处理（分页控制、表格重建、图宽约束）。
 
-> 说明：工作台里另有一份 `agents/.../Word输出格式.md`（宋体 10.5 pt、1.15 倍行距、图宽 ≤ 10.5 cm），那是**六栏试题专用**版式，该文件本身写明「无需给通用文档转换器添加试题专用栏目」，因此本工具未采用。
+完整规则与取舍说明见 **[docs/Word版式标准.md](docs/Word版式标准.md)**。
 
-## 目录结构
+> **关于另一套标准**：工作台的 `agents/.../Word输出格式.md`（宋体 10.5 pt、1.15 倍行距、图宽 ≤ 10.5 cm）是**六栏试题专用**版式。该文件第 28 行写明「无需给通用文档转换器添加试题专用栏目」，因此本工具没有采用它——通用转换器不做试题专用栏目。
+
+---
+
+## 工作原理
+
+```
+拖入 .md
+   │
+   ├─ AppleScript on open  ──→  解析路径、判后缀、算不重名的目标路径
+   │
+   └─ convert.sh  ──→  探测 python / pandoc ──→ 写临时文件 ──→ mv 到目标
+                              │
+                              └─ md2word.py
+                                   ├─ preserve_fill_blanks()   题面下划线保护
+                                   ├─ pandoc → json            GFM + 数学公式
+                                   ├─ 图片处理                 SVG/其它格式 → PNG，限宽
+                                   ├─ pandoc → docx            套 reference.docx
+                                   └─ python-docx 后处理        表格重建、跨页表头、分页
+```
+
+App 外壳（applet 可执行文件 + 图标）固化在 `template/`，构建时替换其中的 `main.scpt` 与运行时脚本——因为 `osacompile` 只能产出 droplet，无法生成带专属图标的 applet。
+
+---
+
+## 项目结构
 
 ```
 便捷的MD按钮/
@@ -59,33 +155,90 @@ macOS 桌面小工具：**双击**新建一个空白 Markdown 文件并自动进
 │   └── convert.sh         # 依赖探测、临时文件、错误提示
 ├── assets/
 │   ├── logo-1024.png      # App 图标主图（W × M 交叉编织）
-│   └── applet.icns        # macOS 全尺寸图标（由 make-icon.sh 生成）
+│   ├── applet.icns        # macOS 全尺寸图标
+│   └── demo/              # 演示与宣传片素材
+│       ├── demo.gif / demo.mp4        演示动效
+│       ├── promo.mp4 / promo-cover.png 宣传短片与封面
+│       ├── scene-demo.html / scene-promo.html  场景源码
+│       └── screenshots/    README 用静帧
 ├── examples/
-│   ├── 示例.md            # 转换示例源文件
-│   └── 示例.docx          # 示例转换结果（A4 / 宋体 / Table Grid 表格）
+│   ├── 示例.md            # 转换演示源文件
+│   └── 示例.docx          # 示例转换结果（由本工具生成）
 ├── template/
-│   └── New Markdown.app/  # App 外壳模板（applet 可执行文件 + 图标）
+│   └── New Markdown.app/  # App 外壳模板
+├── scripts/
+│   ├── render_scenes.py   # 场景 → 帧序列 → mp4/gif
+│   └── build_promo.py     # 旁白时间轴 → 场景 → 配音字幕成片 → 封面
+├── docs/
+│   ├── Word版式标准.md
+│   └── 推广素材.md         # 标题/简介/话题/封面与合规自检
 ├── build.sh               # 由 src/ 与 template/ 重建 App
 ├── install.sh             # 安装/更新桌面快捷按钮
-├── make-icon.sh           # 由 logo-1024.png 重新生成 applet.icns
-├── docs/
-│   └── Word版式标准.md
-└── dist/                  # 构建产物（不入库）
+└── make-icon.sh           # 由 logo-1024.png 重新生成 applet.icns
 ```
 
-`template/` 存的是 App 的「外壳」：`osacompile` 只能产出 droplet，无法生成带专属图标的 applet，因此把外壳固化为模板，构建时替换其中的 `main.scpt` 与运行时脚本。
+演示与宣传片都是**可复现**的：改 `assets/demo/scene-*.html` 或旁白，再跑 `scripts/` 下的脚本即可重新出片，不需要手工剪辑。
 
-## 图标
+---
 
-W 与 M 交叉编织的单色标识：W 的四个折点与 M 的两条斜笔在中心互相穿插、上下压叠，小尺寸下两个字母都还能辨认；白色实心笔画压在深靛蓝→紫罗兰竖向渐变的圆角方块上。
+## 常见问题
 
-- 主图：`assets/logo-1024.png`
-- 改主图后执行 `./make-icon.sh` 重新生成 `assets/applet.icns`，再运行 `./build.sh && ./install.sh` 更新桌面按钮
+**Q：拖到图标上没反应？**
+A：确认拖的是 `.md` / `.markdown`；非 Markdown 文件会被静默跳过，只在通知里提示。若完全无反应，多半是 App 副本不是本仓库构建的版本——重跑 `./install.sh` 覆盖桌面副本。
 
-## 示例
+**Q：提示「缺少 pandoc」或「缺少 python-docx / Pillow」？**
+A：按上文依赖表安装即可。`convert.sh` 只在探测到装了这两个包的解释器时才会继续，不会偷偷用不完整的依赖转换。
 
-`examples/示例.md` 是转换演示用源文件，`examples/示例.docx` 是它的转换结果（由本工具自身生成，可直接用 Word 打开对照版式）。
+**Q：文档里的图片报「图片不存在或超出文档范围」？**
+A：图片按源 md 所在目录解析，且必须真实存在。把图片放在 md 同目录或子目录里，用相对路径引用（如 `图表/图1.png`）。网络图片需要先下载到本地。
+
+**Q：想改版式（比如正文用 10.5 pt）？**
+A：改 `src/md2word.py` 里的 `reference_document()`，重新 `./build.sh && ./install.sh`。所有版式常量都集中在这一个函数里。
+
+**Q：双击没有自动进入改名状态？**
+A：这是 macOS 的辅助功能权限拦截。系统设置 → 隐私与安全性 → 辅助功能，允许运行本 App 即可；文件本身仍然会被创建。
+
+**Q：支持 Windows 吗？**
+A：暂不支持。这是一个 macOS 桌面按钮，依赖 AppleScript、Finder 与 `.app` 外壳。
+
+---
+
+## 路线图
+
+- [x] 拖拽 Markdown → Word
+- [x] 版式标准对齐生物命题工作台
+- [x] 双击新建 md 并自动改名
+- [x] App 图标（`make-icon.sh` 可复现）
+- [x] 演示动效与宣传短片（脚本可复现）
+- [ ] 一键把整个文件夹批量转换
+- [ ] 可配置的输出目录与样式模板
+- [ ] 在通知里提供「打开结果」按钮
+- [ ] 支持 `.txt` / `.rtf` 等纯文本输入
+- [ ] Homebrew Cask：`brew install --cask easy-md-button`
+
+---
+
+## 更新日志
+
+### v0.2.0 · 2026-12-16
+
+- 新增 W × M 交叉编织的 App 图标（`make-icon.sh` 可重新生成）
+- 新增演示动效与 30 秒宣传短片（含中文配音、硬字幕、封面），全部由脚本产出
+- README 重写：功能对照、版式标准、工作原理、FAQ、路线图
+- 仓库结构化：`src/` `assets/` `examples/` `template/` `scripts/` `docs/`
+
+### v0.1.0 · 2026-12-15
+
+- 首个可用版本：双击新建 md、拖拽转 Word、同名自动避让
+- 转换器对齐生物命题工作台 `scripts/导出Word.py`
+
+---
 
 ## 致谢
 
-版式标准与转换器来自【项目1】高中生物学命题工作台。
+版式标准与转换器来自 **【项目1】高中生物学命题工作台** 的 `scripts/导出Word.py`。
+宣传片的成片规范（配音—字幕—封面—发布前合规自检）参考 `artifact-template-biology` skill 的视频产线。
+
+## License
+
+[MIT](LICENSE)
