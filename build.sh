@@ -32,6 +32,7 @@ osacompile -o "$APP/Contents/Resources/Scripts/main.scpt" "$ROOT/src/main.apples
 echo "==> 复制运行时脚本"
 SCRIPTS="$APP/Contents/Resources/Scripts"
 cp "$ROOT/src/md2word.py" "$SCRIPTS/md2word.py"
+cp "$ROOT/src/word2md.py" "$SCRIPTS/word2md.py"
 cp "$ROOT/src/convert.sh" "$SCRIPTS/convert.sh"
 chmod +x "$SCRIPTS/convert.sh"
 
@@ -56,6 +57,14 @@ info['CFBundleDocumentTypes'] = [{
     'LSHandlerRank': 'Alternate',
     'LSItemContentTypes': ['net.daringfireball.markdown', 'public.plain-text'],
     'CFBundleTypeExtensions': ['md', 'markdown', 'mdown'],
+}, {
+    # Word 文档：拖进来或双击都能还原成 Markdown
+    'CFBundleTypeName': 'Word Document',
+    'CFBundleTypeRole': 'Viewer',
+    'LSHandlerRank': 'Alternate',
+    'LSItemContentTypes': ['org.openxmlformats.wordprocessingml.document',
+                           'com.microsoft.word.document'],
+    'CFBundleTypeExtensions': ['docx', 'doc'],
 }]
 
 with open(path, 'wb') as handle:

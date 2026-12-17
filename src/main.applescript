@@ -1,7 +1,8 @@
 -- new-markdown
 -- 双击：新建一个 .md 文件（原有行为）。
--- 拖入 .md/.markdown：按固定版式规则导出 Word，
---                 输出到源文件同目录（同名 .docx，已存在则加 (1)、(2)…），
+-- 拖入 .md/.markdown：按固定版式规则导出 Word；
+-- 拖入 .doc/.docx：还原为 Markdown；
+--                 输出到源文件同目录（同名，已存在则加 (1)、(2)…），
 --                 完成后在访达中选中结果并弹通知。
 
 on run
@@ -58,11 +59,11 @@ on open theFiles
 		end try
 		if sourcePath is "" then
 			set end of skippedList to "无法读取的拖入项目" & linefeed
-		else if not my isMarkdown(sourcePath) then
-			set end of skippedList to my displayName(sourcePath) & "（非 Markdown，已跳过）" & linefeed
+		else if not my isConvertible(sourcePath) then
+			set end of skippedList to my displayName(sourcePath) & "（暂不支持的格式，已跳过）" & linefeed
 		else
 			try
-				set targetPath to my convertToWord(sourcePath)
+				set targetPath to my convertFile(sourcePath)
 				set convertedCount to convertedCount + 1
 				set lastTarget to targetPath
 			on error errText
@@ -74,28 +75,36 @@ on open theFiles
 	if convertedCount > 0 then
 		do shell script "/usr/bin/open -R " & quoted form of lastTarget
 		if failureList is "" then
-			set noticeText to "已生成 Word：" & my displayName(lastTarget)
-			if convertedCount > 1 then set noticeText to "已生成 " & convertedCount & " 个 Word 文档：" & my displayName(lastTarget)
-			if skippedList is not "" then set noticeText to noticeText & "（已跳过非 Markdown 文件）"
+			set noticeText to "已生成：" & my displayName(lastTarget)
+			if convertedCount > 1 then set noticeText to "已生成 " & convertedCount & " 个文档：" & my displayName(lastTarget)
+			if skippedList is not "" then set noticeText to noticeText & "（已跳过不支持的文件）"
 			display notification noticeText with title "New Markdown"
 		else
 			activate
-			display dialog "已生成 " & convertedCount & " 个 Word 文档。" & linefeed & linefeed & ¬
+			display dialog "已生成 " & convertedCount & " 个文档。" & linefeed & linefeed & ¬
 				"未处理项目：" & linefeed & my trim(failureList & skippedList) ¬
 				buttons {"好"} default button 1 with icon note
 		end if
 	else
 		activate
-		display dialog "没有生成 Word 文档。" & linefeed & linefeed & ¬
+		display dialog "没有生成文档。" & linefeed & linefeed & ¬
 			"未处理项目：" & linefeed & my trim(failureList & skippedList) ¬
 			buttons {"好"} default button 1 with icon caution
 	end if
 end open
 
-on isMarkdown(sourcePath)
+on isConvertible(sourcePath)
 	set lowerPath to do shell script "echo " & quoted form of sourcePath & " | /usr/bin/tr 'A-Z' 'a-z'"
-	return lowerPath ends with ".md" or lowerPath ends with ".markdown"
-end isMarkdown
+	return lowerPath ends with ".md" or lowerPath ends with ".markdown" ¬
+		or lowerPath ends with ".docx" or lowerPath ends with ".doc"
+end isConvertible
+
+-- 目标扩展名：Markdown 去 Word，Word 回 Markdown。
+on targetExtension(sourcePath)
+	set lowerPath to do shell script "echo " & quoted form of sourcePath & " | /usr/bin/tr 'A-Z' 'a-z'"
+	if lowerPath ends with ".md" or lowerPath ends with ".markdown" then return "docx"
+	return "md"
+end targetExtension
 
 on displayName(sourcePath)
 	set baseText to do shell script "p=" & quoted form of sourcePath & "; echo ${p##*/}"
@@ -114,23 +123,24 @@ on trim(sourceText)
 	return sourceText
 end trim
 
-on convertToWord(sourcePath)
+on convertFile(sourcePath)
 	set sourceDir to do shell script "p=" & quoted form of sourcePath & "; echo ${p%/*}"
 	set stem to do shell script "p=" & quoted form of sourcePath & "; b=${p##*/}; echo ${b%.*}"
 	if stem is "" then error "无法识别文件名。"
 
 	-- 同名文档已存在时按 (1)、(2)… 递增
-	set candidate to sourceDir & "/" & stem & ".docx"
+	set targetExt to my targetExtension(sourcePath)
+	set candidate to sourceDir & "/" & stem & "." & targetExt
 	set counter to 2
 	repeat while (do shell script "[ -e " & quoted form of candidate & " ] && echo 1 || echo 0") is "1"
-		set candidate to sourceDir & "/" & stem & " (" & counter & ").docx"
+		set candidate to sourceDir & "/" & stem & " (" & counter & ")." & targetExt
 		set counter to counter + 1
 	end repeat
 
 	set converter to my converterPath()
 	do shell script quoted form of converter & " --input " & quoted form of sourcePath & " --target " & quoted form of candidate
 	return candidate
-end convertToWord
+end convertFile
 
 on converterPath()
 	try
