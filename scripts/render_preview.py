@@ -24,14 +24,20 @@ PAGE_CSS = """
     width: 900px; margin: 0 auto; background: #fff; padding: 76px 90px 90px;
     box-shadow: 0 18px 60px rgba(20,30,60,.18);
   }
-  h1 { font-size: 30px; font-weight: 700; margin: 0 0 18px; color: #16203c; }
-  h2 { font-size: 25px; font-weight: 700; margin: 30px 0 14px; color: #16203c; }
-  h3 { font-size: 21px; font-weight: 700; margin: 24px 0 12px; color: #16203c; }
-  p { font-size: 19px; line-height: 1.65; margin: 0 0 13px; color: #1d2433; }
+  h1 { font-size: 30px; font-weight: 700; margin: 0 0 18px; color: #16203c;
+       font-family: "SimHei", "Heiti SC", "STHeiti", "PingFang SC", sans-serif; }
+  h2 { font-size: 25px; font-weight: 700; margin: 30px 0 14px; color: #16203c;
+       font-family: "SimHei", "Heiti SC", "STHeiti", "PingFang SC", sans-serif; }
+  h3 { font-size: 21px; font-weight: 700; margin: 24px 0 12px; color: #16203c;
+       font-family: "SimHei", "Heiti SC", "STHeiti", "PingFang SC", sans-serif; }
+  p { font-size: 19px; line-height: 1.65; margin: 0 0 13px; color: #1d2433;
+       font-family: "Times New Roman", "Songti SC", serif; }
   ul, ol { margin: 0 0 14px 26px; }
-  li { font-size: 19px; line-height: 1.65; color: #1d2433; }
+  li { font-size: 19px; line-height: 1.65; color: #1d2433;
+       font-family: "Times New Roman", "Songti SC", serif; }
   table { border-collapse: collapse; width: 100%; margin: 0 0 18px; }
-  th, td { border: 1px solid #7b8496; padding: 9px 12px; font-size: 18px; color: #1d2433; }
+  th, td { border: 1px solid #7b8496; padding: 9px 12px; font-size: 18px; color: #1d2433;
+           font-family: "Times New Roman", "Songti SC", serif; }
   th { background: #eef1f6; font-weight: 700; }
   code { font-family: "SF Mono", Menlo, monospace; font-size: 16px; background: #f1f3f8;
          padding: 2px 6px; border-radius: 4px; }
@@ -104,11 +110,49 @@ def markdown_to_html(text):
     return '\n'.join(body)
 
 
+def style_fonts(document):
+    """读取 docx 各段落样式实际写入的字体，供预览真实还原。"""
+    from docx.oxml.ns import qn
+    fonts = {}
+    for style in document.styles:
+        if style.type != 1:
+            continue
+        properties = style.element.find(qn('w:rPr'))
+        if properties is None:
+            continue
+        rfonts = properties.find(qn('w:rFonts'))
+        if rfonts is None:
+            continue
+        fonts[style.name] = {
+            'ascii': rfonts.get(qn('w:ascii')),
+            'eastAsia': rfonts.get(qn('w:eastAsia')),
+            'size': style.font.size.pt if style.font.size else None,
+            'bold': bool(style.font.bold),
+        }
+    return fonts
+
+
+def font_stack(entry, fallback):
+    """把 docx 里的字体名转成 CSS font-family 栈。"""
+    if not entry:
+        return fallback
+    names = [entry.get('ascii'), entry.get('eastAsia')]
+    stack = [name for name in names if name]
+    if 'SimHei' in stack:
+        stack.append('Heiti SC')
+        stack.append('STHeiti')
+    if 'Songti SC' in stack:
+        stack.append('Songti')
+    stack.append('serif' if entry.get('eastAsia') else 'sans-serif')
+    return ', '.join('"%s"' % name for name in stack)
+
+
 def docx_to_html(path):
     from docx import Document
     from docx.oxml.ns import qn
 
     document = Document(str(path))
+    fonts = style_fonts(document)
     parts = []
     body = document.element.body
     for child in body.iterchildren():
@@ -129,15 +173,20 @@ def docx_to_html(path):
                 if properties is not None and properties.find(qn('w:b')) is not None:
                     bold = True
                     break
+            entry = fonts.get(style) or fonts.get('Normal')
+            family = font_stack(entry, 'serif')
             if style and style.startswith('Heading'):
                 level = int(style.replace('Heading', '') or 1)
-                parts.append('<h%d>%s</h%d>' % (level, html.escape(text), level))
+                parts.append('<h%d style="font-family:%s">%s</h%d>' % (
+                    level, family, html.escape(text), level))
             elif style == 'SourceCode':
                 parts.append('<pre><code>%s</code></pre>' % html.escape(text))
             else:
                 style_attr = ''
                 if size:
-                    style_attr += ' style="font-size:%gpx"' % (size * 1.34)
+                    style_attr += ' style="font-size:%gpx;font-family:%s"' % (size * 1.34, family)
+                else:
+                    style_attr += ' style="font-family:%s"' % family
                 if bold:
                     style_attr += ' font-weight:600;'
                 parts.append('<p%s>%s</p>' % (style_attr, html.escape(text)))

@@ -17,8 +17,13 @@
 | 页面 | A4，21 × 29.7 cm |
 | 页边距 | 上/下 2 cm，左/右 2.2 cm |
 | 全部段落样式 | 西文 Times New Roman，中文 eastAsia 宋体（Songti SC），黑色 |
+| 标题样式 | Heading 1–6、Title、Subtitle 的 eastAsia 改为黑体（SimHei），并加粗 |
 | Normal | 11 pt，1.25 倍行距，段后 6 pt |
 | Heading 1/2/3 | 16 / 14 / 12 pt，加粗，`keep_with_next` |
+
+字体写法上有一个坑：标题样式自带 `eastAsiaTheme="majorEastAsia"`，主题属性的优先级高于直接写的 `eastAsia`，只改直接字体不会生效。`set_style_fonts()` 在写入字体的同时删除 `asciiTheme` / `hAnsiTheme` / `eastAsiaTheme` / `cstheme`，再写死西文与中文字体，标题才真正变成黑体。
+
+macOS 上 Word 会用自带的 SimHei 渲染黑体；Windows 上同样是标准字体名，无需额外安装。
 
 ## 后处理规则
 

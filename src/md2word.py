@@ -79,10 +79,26 @@ def svg_png(path, folder, root, number):
     return png
 
 
+def set_style_fonts(style, east_asian):
+    """写死西文与中文字体，并清掉主题字体属性。
+
+    标题样式自带的 eastAsiaTheme="majorEastAsia" 优先级高于直接写的 eastAsia，
+    只改直接字体不生效，所以主题属性必须一并删除。
+    """
+    from docx.oxml.ns import qn
+    fonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+    for attribute in ('asciiTheme', 'hAnsiTheme', 'eastAsiaTheme', 'cstheme'):
+        key = qn('w:' + attribute)
+        if key in fonts.attrib:
+            del fonts.attrib[key]
+    fonts.set(qn('w:ascii'), 'Times New Roman')
+    fonts.set(qn('w:hAnsi'), 'Times New Roman')
+    fonts.set(qn('w:eastAsia'), east_asian)
+
+
 def reference_document(path):
     from docx import Document
     from docx.shared import Cm, Pt, RGBColor
-    from docx.oxml.ns import qn
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Cm(21), Cm(29.7)
@@ -93,7 +109,7 @@ def reference_document(path):
             continue
         style.font.name = 'Times New Roman'
         style.font.color.rgb = RGBColor(0, 0, 0)
-        style.element.get_or_add_rPr().get_or_add_rFonts().set(qn('w:eastAsia'), 'Songti SC')
+        set_style_fonts(style, 'Songti SC')
     normal = doc.styles['Normal']
     normal.font.size = Pt(11)
     normal.paragraph_format.line_spacing = 1.25
@@ -103,6 +119,15 @@ def reference_document(path):
         style.font.size = Pt(size)
         style.font.bold = True
         style.paragraph_format.keep_with_next = True
+        set_style_fonts(style, 'SimHei')
+    # 更深层级的标题与文档标题同样走黑体，避免同一篇文档出现两种标题字体。
+    for level in (4, 5, 6):
+        style = doc.styles[f'Heading {level}']
+        style.font.bold = True
+        style.paragraph_format.keep_with_next = True
+        set_style_fonts(style, 'SimHei')
+    for name in ('Title', 'Subtitle'):
+        set_style_fonts(doc.styles[name], 'SimHei')
     doc.save(path)
 
 
